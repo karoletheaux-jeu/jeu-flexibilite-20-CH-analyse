@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>认知灵活性训练</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 100%;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin: 0 0 5px 0;
+            font-size: 1.4em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.8em;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .difficulty-btn {
+            padding: 6px 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.75em;
+        }
+        
+        .difficulty-btn.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .rules {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            text-align: left;
+            border: 2px solid #dee2e6;
+        }
+        
+        .rule-item {
+            padding: 3px 0;
+            font-weight: bold;
+            color: #555;
+            font-size: 0.7em;
+        }
+        
+        .current-rule {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(238, 90, 36, 0.4);
+        }
+        
+        .cards-counter {
+            background: linear-gradient(45deg, #a29bfe, #6c5ce7);
+            color: white;
+            padding: 8px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 1em;
+            font-weight: bold;
+        }
+        
+        .timer-combo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .timer, .combo, .errors {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 8px 5px;
+            border-radius: 8px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+        
+        .combo {
+            background: linear-gradient(45deg, #fdcb6e, #e17055);
+        }
+        
+        .errors {
+            background: linear-gradient(45deg, #e17055, #d63031);
+        }
+        
+        .timer-value, .combo-value, .error-value {
+            font-size: 1.2em;
+            display: block;
+            margin-top: 3px;
+        }
+        
+        .shape-container {
+            width: 120px;
+            height: 120px;
+            margin: 15px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            border-radius: 15px;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .shape {
+            transition: all 0.3s ease;
+        }
+        
+        .circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+        }
+        
+        .square {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+        }
+        
+        .black { 
+            background-color: #2c3e50;
+            box-shadow: 0 3px 10px rgba(44, 62, 80, 0.5);
+        }
+        
+        .white { 
+            background-color: #ecf0f1; 
+            border: 3px solid #34495e;
+            box-shadow: 0 3px 10px rgba(52, 73, 94, 0.3);
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(9, 132, 227, 0.3);
+            touch-action: manipulation;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .key-hint {
+            font-size: 0.65em;
+            opacity: 0.8;
+            display: block;
+            margin-top: 3px;
+        }
+        
+        .feedback {
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: bold;
+            border-radius: 8px;
+            margin: 10px 0;
+            padding: 5px;
+        }
+        
+        .correct {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+        }
+        
+        .incorrect {
+            background: linear-gradient(45deg, #e17055, #d63031);
+            color: white;
+        }
+        
+        .stats {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.8em;
+        }
+        
+        .stat-label {
+            color: #666;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .control-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .control-btn {
+            background: linear-gradient(45deg, #636e72, #2d3436);
+            padding: 8px;
+            font-size: 1.2em;
+        }
+        
+        .start-button {
+            background: linear-gradient(45deg, #4caf50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .best-score {
+            background: linear-gradient(45deg, #ffeaa7, #fdcb6e);
+            color: #2d3436;
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 0.75em;
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: left;
+            border: 2px solid #90caf9;
+        }
+        
+        .instructions h3 {
+            color: #1976d2;
+            margin-top: 0;
+            font-size: 1em;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            line-height: 1.5;
+        }
+        
+        .instructions li {
+            margin: 5px 0;
+            font-size: 0.8em;
+        }
+        
+        .instructions strong {
+            color: #1565c0;
+        }
+        
+        @media (max-width: 400px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.2em;
+            }
+        }
+        
+        body {
+            overflow-x: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .container {
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        
+        /* 矫正教学分析样式 */
+        .analysis-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .analysis-section h3 {
+            color: #667eea;
+            margin: 0 0 10px 0;
+            font-size: 1em;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            font-size: 0.7em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .cognitive-box, .speed-box, .recommendations-box, .progression-box {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .cognitive-box p, .speed-box p, .recommendations-box p, .progression-box p {
+            margin: 8px 0;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+        
+        .cognitive-box strong, .speed-box strong {
+            color: #667eea;
+        }
+        
+        .indicator {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin: 2px;
+        }
+        
+        .indicator-excellent {
+            background: #00b894;
+            color: white;
+        }
+        
+        .indicator-good {
+            background: #00cec9;
+            color: white;
+        }
+        
+        .indicator-moderate {
+            background: #fdcb6e;
+            color: white;
+        }
+        
+        .indicator-concern {
+            background: #e17055;
+            color: white;
+        }
+        
+        .recommendation-item {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+            font-size: 0.8em;
+        }
+        
+        .recommendation-item strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .progression-step {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            margin: 5px 0;
+            font-size: 0.75em;
+        }
+    </style>
+</head>
+<body>
+    <!-- 开始屏幕 -->
+    <div id="startScreen">
+        <div class="container">
+            <h1>🧠 认知灵活性训练</h1>
+            <div class="subtitle">抑制与心理灵活性测试</div>
+            
+            <div class="instructions">
+                <h3>📋 说明</h3>
+                <ul>
+                    <li><strong>目标：</strong>根据显示的规则回答</li>
+                    <li><strong>规则1 - 形状：</strong>点击您看到的形状</li>
+                    <li><strong>规则2 - 颜色：</strong>点击您看到的颜色</li>
+                    <li><strong>规则3 - 相反形状：</strong>点击相反的形状</li>
+                    <li><strong>规则4 - 相反颜色：</strong>点击相反的颜色</li>
+                    <li>⏱️ 每次测试20张卡片</li>
+                    <li>🎯 又快又准！</li>
+                </ul>
+            </div>
+            
+            <div class="rules">
+                <div class="rule-item">规则1：形状（圆形/方形）</div>
+                <div class="rule-item">规则2：颜色（黑色/白色）</div>
+                <div class="rule-item">规则3：相反形状</div>
+                <div class="rule-item">规则4：相反颜色</div>
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <strong style="color: #667eea;">选择难度：</strong>
+            </div>
+            
+            <div class="difficulty-selector">
+                <button class="difficulty-btn active" id="btnStartEasy">简单</button>
+                <button class="difficulty-btn" id="btnStartMedium">中等</button>
+                <button class="difficulty-btn" id="btnStartHard">困难</button>
+            </div>
+            
+            <button class="start-button" id="startBtn">▶️ 开始测试</button>
+        </div>
+    </div>
+
+    <!-- 游戏屏幕 -->
+    <div id="gameScreen" class="hidden">
+        <div class="container">
+            <h1>🧠 认知灵活性训练</h1>
+            
+            <div class="difficulty-selector">
+                <button class="difficulty-btn active" id="gameEasy">简单</button>
+                <button class="difficulty-btn" id="gameMedium">中等</button>
+                <button class="difficulty-btn" id="gameHard">困难</button>
+            </div>
+            
+            <div class="rules">
+                <div class="rule-item">规则1：形状 | 规则2：颜色</div>
+                <div class="rule-item">规则3：相反形状 | 规则4：相反颜色</div>
+            </div>
+            
+            <div class="current-rule" id="currentRule">规则1：形状</div>
+            
+            <div class="cards-counter">
+                📦 剩余 <span id="cardsRemaining">20</span> 张卡片
+            </div>
+            
+            <div class="timer-combo-container">
+                <div class="timer">
+                    ⏱️
+                    <span class="timer-value" id="reactionTime">0.0秒</span>
+                </div>
+                <div class="combo">
+                    🔥
+                    <span class="combo-value" id="comboCount">0</span>
+                </div>
+                <div class="errors">
+                    ❌
+                    <span class="error-value" id="errorCount">0</span>
+                </div>
+            </div>
+            
+            <div class="shape-container">
+                <div class="shape circle black" id="shape"></div>
+            </div>
+            
+            <div class="buttons">
+                <button id="btnCircle">
+                    圆形
+                    <span class="key-hint">R / 1</span>
+                </button>
+                <button id="btnSquare">
+                    方形
+                    <span class="key-hint">C / 2</span>
+                </button>
+                <button id="btnBlack">
+                    黑色
+                    <span class="key-hint">N / 3</span>
+                </button>
+                <button id="btnWhite">
+                    白色
+                    <span class="key-hint">B / 4</span>
+                </button>
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="stats">
+                <div class="stat-row">
+                    <span class="stat-label">得分：</span>
+                    <span class="stat-value"><span id="correct">0</span>/<span id="total">0</span></span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">准确率：</span>
+                    <span class="stat-value" id="accuracy">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">平均时间：</span>
+                    <span class="stat-value" id="avgTime">0.0秒</span>
+                </div>
+            </div>
+            
+            <div class="best-score" id="bestScore">
+                🏆 最高：0% | 🎯 连击：0
+            </div>
+            
+            <div class="control-buttons">
+                <button class="control-btn" id="btnReset">🔄</button>
+                <button class="control-btn" id="btnNext">⏭️</button>
+                <button class="control-btn" id="btnMenu">🏠</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 矫正教学分析屏幕 -->
+    <div id="analysisScreen" class="hidden">
+        <div class="container">
+            <h1>📊 矫正教学分析</h1>
+            <div class="subtitle">详细认知评估</div>
+            
+            <div class="analysis-section">
+                <h3>🎯 整体表现</h3>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">准确率</div>
+                        <div class="stat-value" id="finalAccuracy">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">平均时间</div>
+                        <div class="stat-value" id="finalAvgTime">0.0秒</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">最佳连击</div>
+                        <div class="stat-value" id="finalCombo">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>🧠 认知分析</h3>
+                <div id="cognitiveAnalysis" class="cognitive-box"></div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>⏱️ 速度概况</h3>
+                <div id="speedProfile" class="speed-box"></div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>💡 矫正教学建议</h3>
+                <div id="recommendations" class="recommendations-box"></div>
+            </div>
+
+            <div class="analysis-section">
+                <h3>📈 建议进度</h3>
+                <div id="progression" class="progression-box"></div>
+            </div>
+
+            <div class="control-buttons">
+                <button class="control-btn" id="btnNewTest">🔄 新测试</button>
+                <button class="control-btn" id="btnBackMenu">🏠 菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRule = 1;
+        let currentShape = 'circle';
+        let currentColor = 'black';
+        let correctAnswers = 0;
+        let totalAnswers = 0;
+        let comboCount = 0;
+        let errorCount = 0;
+        let bestCombo = 0;
+        let difficulty = 'jiandan';
+        let startTime = Date.now();
+        let reactionTimes = [];
+        let bestAccuracy = 0;
+        let gameStarted = false;
+        const MAX_CARDS = 20;
+        let cardsRemaining = MAX_CARDS;
+        
+        const rules = {
+            1: { text: "规则1：形状", type: "shape" },
+            2: { text: "规则2：颜色", type: "color" },
+            3: { text: "规则3：相反形状", type: "opposite-shape" },
+            4: { text: "规则4：相反颜色", type: "opposite-color" }
+        };
+        
+        const difficultySettings = {
+            jiandan: { delay: 1500, rulesPool: [1, 2] },
+            zhongdeng: { delay: 1200, rulesPool: [1, 2, 3, 4] },
+            kunnan: { delay: 800, rulesPool: [1, 2, 3, 4] }
+        };
+        
+        function updateDifficultyButtons() {
+            document.querySelectorAll('#gameScreen .difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (difficulty === 'jiandan') {
+                document.getElementById('gameEasy').classList.add('active');
+            } else if (difficulty === 'zhongdeng') {
+                document.getElementById('gameMedium').classList.add('active');
+            } else if (difficulty === 'kunnan') {
+                document.getElementById('gameHard').classList.add('active');
+            }
+        }
+        
+        function backToMenu() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            gameStarted = false;
+        }
+        
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            resetGame();
+            updateDifficultyButtons();
+            gameStarted = true;
+            startTime = Date.now();
+        }
+        
+        function selectDifficultyStart(level) {
+            difficulty = level;
+            document.querySelectorAll('#startScreen .difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (level === 'jiandan') {
+                document.getElementById('btnStartEasy').classList.add('active');
+            } else if (level === 'zhongdeng') {
+                document.getElementById('btnStartMedium').classList.add('active');
+            } else if (level === 'kunnan') {
+                document.getElementById('btnStartHard').classList.add('active');
+            }
+        }
+        
+        function setDifficulty(level) {
+            difficulty = level;
+            updateDifficultyButtons();
+            resetGame();
+        }
+        
+        function generateRandomShape() {
+            const shapes = ['circle', 'square'];
+            const colors = ['black', 'white'];
+            
+            currentShape = shapes[Math.floor(Math.random() * shapes.length)];
+            currentColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            const shapeElement = document.getElementById('shape');
+            shapeElement.className = `shape ${currentShape} ${currentColor}`;
+            
+            const rulesPool = difficultySettings[difficulty].rulesPool;
+            currentRule = rulesPool[Math.floor(Math.random() * rulesPool.length)];
+            document.getElementById('currentRule').textContent = rules[currentRule].text;
+            
+            startTime = Date.now();
+            
+            document.querySelector('.shape-container').style.opacity = '1';
+            document.querySelectorAll('button:not(.difficulty-btn):not(.control-btn)').forEach(btn => {
+                btn.style.opacity = '1';
+                btn.style.pointerEvents = 'auto';
+            });
+            
+            const feedbackEl = document.getElementById('feedback');
+            feedbackEl.style.fontSize = '0.85em';
+            feedbackEl.style.minHeight = '45px';
+        }
+        
+        function updateReactionTime() {
+            if (!gameStarted) {
+                document.getElementById('reactionTime').textContent = '0.0秒';
+                return;
+            }
+            const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+            document.getElementById('reactionTime').textContent = elapsed + '秒';
+        }
+        
+        setInterval(updateReactionTime, 100);
+        
+        function getCorrectAnswer() {
+            switch(rules[currentRule].type) {
+                case 'shape':
+                    return currentShape === 'circle' ? '圆形' : '方形';
+                case 'color':
+                    return currentColor === 'black' ? '黑色' : '白色';
+                case 'opposite-shape':
+                    return currentShape === 'circle' ? '方形' : '圆形';
+                case 'opposite-color':
+                    return currentColor === 'black' ? '白色' : '黑色';
+            }
+        }
+        
+        function answer(userAnswer) {
+            if (!gameStarted || cardsRemaining <= 0) return;
+            
+            const correctAnswer = getCorrectAnswer();
+            const feedbackEl = document.getElementById('feedback');
+            const reactionTime = (Date.now() - startTime) / 1000;
+            
+            totalAnswers++;
+            cardsRemaining--;
+            
+            if (userAnswer === correctAnswer) {
+                correctAnswers++;
+                comboCount++;
+                if (comboCount > bestCombo) {
+                    bestCombo = comboCount;
+                }
+                reactionTimes.push(reactionTime);
+                
+                feedbackEl.textContent = `✅ ${reactionTime.toFixed(1)}秒`;
+                feedbackEl.className = 'feedback correct';
+            } else {
+                errorCount++;
+                feedbackEl.textContent = `❌ 正确答案：${correctAnswer}`;
+                feedbackEl.className = 'feedback incorrect';
+            }
+            
+            updateStats();
+            
+            if (cardsRemaining <= 0) {
+                setTimeout(() => {
+                    endGame();
+                }, difficultySettings[difficulty].delay);
+            } else {
+                setTimeout(() => {
+                    nextShape();
+                }, difficultySettings[difficulty].delay);
+            }
+        }
+        
+        function nextShape() {
+            generateRandomShape();
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+        }
+        
+        function updateStats() {
+            document.getElementById('correct').textContent = correctAnswers;
+            document.getElementById('total').textContent = totalAnswers;
+            document.getElementById('accuracy').textContent = 
+                totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) + '%' : '0%';
+            document.getElementById('comboCount').textContent = comboCount;
+            document.getElementById('errorCount').textContent = errorCount;
+            document.getElementById('cardsRemaining').textContent = cardsRemaining;
+            
+            const avgTime = reactionTimes.length > 0 
+                ? (reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length).toFixed(1) 
+                : '0.0';
+            document.getElementById('avgTime').textContent = avgTime + '秒';
+            
+            const accuracy = totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
+            if (accuracy > bestAccuracy) {
+                bestAccuracy = accuracy;
+            }
+            document.getElementById('bestScore').textContent = 
+                `🏆 最高：${bestAccuracy}% | 🎯 连击：${bestCombo}`;
+        }
+        
+        function resetGame() {
+            correctAnswers = 0;
+            totalAnswers = 0;
+            comboCount = 0;
+            errorCount = 0;
+            cardsRemaining = MAX_CARDS;
+            reactionTimes = [];
+            updateStats();
+            nextShape();
+        }
+        
+        function endGame() {
+            gameStarted = false;
+            showOrthopedagogicalAnalysis();
+        }
+        
+        function showOrthopedagogicalAnalysis() {
+            // 隐藏游戏屏幕
+            document.getElementById('gameScreen').classList.add('hidden');
+            
+            // 显示分析屏幕
+            document.getElementById('analysisScreen').classList.remove('hidden');
+            
+            // 计算统计数据
+            const accuracy = totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
+            const avgTime = reactionTimes.length > 0 
+                ? (reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length).toFixed(2)
+                : 0;
+            
+            // 显示整体统计
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            document.getElementById('finalAvgTime').textContent = avgTime + '秒';
+            document.getElementById('finalCombo').textContent = bestCombo;
+            
+            // 认知分析
+            generateCognitiveAnalysis(accuracy, avgTime);
+            
+            // 速度概况
+            generateSpeedProfile(avgTime, reactionTimes);
+            
+            // 建议
+            generateRecommendations(accuracy, avgTime, errorCount, difficulty);
+            
+            // 建议进度
+            generateProgression(accuracy, avgTime, difficulty);
+        }
+        
+        function generateCognitiveAnalysis(accuracy, avgTime) {
+            const analysisBox = document.getElementById('cognitiveAnalysis');
+            let html = '';
+            
+            // 认知抑制分析
+            let inhibitionLevel = '';
+            if (avgTime < 1.2) {
+                inhibitionLevel = '<span class="indicator indicator-excellent">优秀</span>';
+                html += '<p><strong>认知抑制：</strong>' + inhibitionLevel + '<br>出色的自动反应阻断能力，能够有效地进行受控信息处理。</p>';
+            } else if (avgTime < 1.8) {
+                inhibitionLevel = '<span class="indicator indicator-good">良好</span>';
+                html += '<p><strong>认知抑制：</strong>' + inhibitionLevel + '<br>对冲动反应有良好的控制，处理能力有效。</p>';
+            } else if (avgTime < 2.5) {
+                inhibitionLevel = '<span class="indicator indicator-moderate">中等</span>';
+                html += '<p><strong>认知抑制：</strong>' + inhibitionLevel + '<br>抑制能力功能正常，但可通过针对性训练得到加强。</p>';
+            } else {
+                inhibitionLevel = '<span class="indicator indicator-concern">需提高</span>';
+                html += '<p><strong>认知抑制：</strong>' + inhibitionLevel + '<br>抑制自动反应存在困难。建议进行针对性和规律性训练。</p>';
+            }
+            
+            // 心理灵活性分析
+            let flexibilityLevel = '';
+            if (accuracy >= 85) {
+                flexibilityLevel = '<span class="indicator indicator-excellent">优秀</span>';
+                html += '<p><strong>心理灵活性：</strong>' + flexibilityLevel + '<br>出色的规则和情境变化适应能力。</p>';
+            } else if (accuracy >= 70) {
+                flexibilityLevel = '<span class="indicator indicator-good">良好</span>';
+                html += '<p><strong>心理灵活性：</strong>' + flexibilityLevel + '<br>良好的认知适应能力，偶有犹豫。</p>';
+            } else if (accuracy >= 55) {
+                flexibilityLevel = '<span class="indicator indicator-moderate">中等</span>';
+                html += '<p><strong>心理灵活性：</strong>' + flexibilityLevel + '<br>具有灵活性能力，但需通过渐进式练习加以巩固。</p>';
+            } else {
+                flexibilityLevel = '<span class="indicator indicator-concern">需提高</span>';
+                html += '<p><strong>心理灵活性：</strong>' + flexibilityLevel + '<br>出现认知僵化现象。建议针对注意力转换进行专门训练。</p>';
+            }
+            
+            // 表现稳定性分析
+            if (reactionTimes.length > 0) {
+                const variance = calculateVariance(reactionTimes);
+                let consistencyLevel = '';
+                if (variance < 0.3) {
+                    consistencyLevel = '<span class="indicator indicator-excellent">非常稳定</span>';
+                    html += '<p><strong>表现稳定性：</strong>' + consistencyLevel + '<br>表现非常一致，显示出出色的注意力调节能力。</p>';
+                } else if (variance < 0.6) {
+                    consistencyLevel = '<span class="indicator indicator-good">稳定</span>';
+                    html += '<p><strong>表现稳定性：</strong>' + consistencyLevel + '<br>表现良好，有一些正常的波动。</p>';
+                } else if (variance < 1.0) {
+                    consistencyLevel = '<span class="indicator indicator-moderate">波动</span>';
+                    html += '<p><strong>表现稳定性：</strong>' + consistencyLevel + '<br>注意力波动明显。建议进行持续注意力训练。</p>';
+                } else {
+                    consistencyLevel = '<span class="indicator indicator-concern">高度波动</span>';
+                    html += '<p><strong>表现稳定性：</strong>' + consistencyLevel + '<br>波动较大，提示可能存在持续注意力困难或认知疲劳。</p>';
+                }
+            }
+            
+            analysisBox.innerHTML = html;
+        }
+        
+        function generateSpeedProfile(avgTime, times) {
+            const speedBox = document.getElementById('speedProfile');
+            let html = '';
+            
+            if (times.length > 0) {
+                const minTime = Math.min(...times).toFixed(2);
+                const maxTime = Math.max(...times).toFixed(2);
+                
+                html += `<p><strong>最短时间：</strong>${minTime}秒（最佳表现）</p>`;
+                html += `<p><strong>最长时间：</strong>${maxTime}秒</p>`;
+                html += `<p><strong>平均时间：</strong>${avgTime}秒</p>`;
+                
+                // 时间解读
+                if (avgTime < 1.5) {
+                    html += '<p style="color: #00b894; font-weight: bold;">✓ 处理速度快，表明认知自动化程度良好。</p>';
+                } else if (avgTime < 2.2) {
+                    html += '<p style="color: #0984e3; font-weight: bold;">→ 处理速度在平均范围内，符合正常认知功能。</p>';
+                } else {
+                    html += '<p style="color: #e17055; font-weight: bold;">⚠ 处理速度较慢，可能表明认知负荷过重或需要提高自动化程度。</p>';
+                }
+            } else {
+                html += '<p>数据不足，无法分析。</p>';
+            }
+            
+            speedBox.innerHTML = html;
+        }
+        
+        function generateRecommendations(accuracy, avgTime, errors, diff) {
+            const recBox = document.getElementById('recommendations');
+            let html = '';
+            
+            // 基于表现的建议
+            if (accuracy < 60) {
+                html += '<div class="recommendation-item">';
+                html += '<strong>🎯 渐进式训练</strong>';
+                html += '建议从简单级别重新开始练习，每次最多10张卡片。达到80%成功率后再逐步增加难度。';
+                html += '</div>';
+            }
+            
+            if (avgTime > 2.5) {
+                html += '<div class="recommendation-item">';
+                html += '<strong>⏱️ 自动化训练</strong>';
+                html += '每天练习5-10分钟以提高反应自动化程度。建议采用短时间、多次重复的练习方式。';
+                html += '</div>';
+            }
+            
+            if (errors > 8) {
+                html += '<div class="recommendation-item">';
+                html += '<strong>🧠 元认知策略</strong>';
+                html += '在每次回答前口头复述规则。在卡片之间使用暂停时间，加强对所使用策略的意识。';
+                html += '</div>';
+            }
+            
+            if (accuracy >= 80 && avgTime < 1.5) {
+                html += '<div class="recommendation-item">';
+                html += '<strong>🌟 巩固技能</strong>';
+                html += '表现优秀！保持定期练习，探索更复杂的变体以继续刺激执行功能。';
+                html += '</div>';
+            }
+            
+            // 一般建议
+            html += '<div class="recommendation-item">';
+            html += '<strong>📚 迁移学习</strong>';
+            html += '将这些抑制技能应用到日常情境中：等待轮到自己、抵制干扰、行动前先计划。';
+            html += '</div>';
+            
+            recBox.innerHTML = html;
+        }
+        
+        function generateProgression(accuracy, avgTime, diff) {
+            const progBox = document.getElementById('progression');
+            let html = '';
+            
+            // 进度建议
+            if (diff === 'jiandan') {
+                if (accuracy >= 80 && avgTime < 2.0) {
+                    html += '<div class="progression-step">✅ 当前级别已掌握 → 进入中等级别</div>';
+                    html += '<div class="progression-step">📈 目标：在中等级别保持75%准确率</div>';
+                } else {
+                    html += '<div class="progression-step">🔄 巩固简单级别（目标：80%准确率）</div>';
+                    html += '<div class="progression-step">💪 在此级别再完成3-5次练习</div>';
+                }
+            } else if (diff === 'zhongdeng') {
+                if (accuracy >= 75 && avgTime < 1.8) {
+                    html += '<div class="progression-step">✅ 当前级别已掌握 → 进入困难级别</div>';
+                    html += '<div class="progression-step">📈 目标：在困难级别保持70%准确率</div>';
+                } else if (accuracy < 60) {
+                    html += '<div class="progression-step">⬅️ 建议返回简单级别</div>';
+                    html += '<div class="progression-step">🎯 在进阶前巩固基础</div>';
+                } else {
+                    html += '<div class="progression-step">🔄 继续中等级别练习（目标：75%准确率）</div>';
+                    html += '<div class="progression-step">💡 专注于提高表现稳定性</div>';
+                }
+            } else if (diff === 'kunnan') {
+                if (accuracy >= 70 && avgTime < 1.5) {
+                    html += '<div class="progression-step">🏆 掌握程度优秀！</div>';
+                    html += '<div class="progression-step">🎯 保持定期练习以巩固</div>';
+                    html += '<div class="progression-step">🌟 可考虑更复杂的变体（同时应用多条规则）</div>';
+                } else {
+                    html += '<div class="progression-step">💪 继续困难级别训练</div>';
+                    html += '<div class="progression-step">📊 目标：逐步提高准确率</div>';
+                }
+            }
+            
+            html += '<div class="progression-step" style="background: linear-gradient(45deg, #fdcb6e, #e17055); margin-top: 10px;">📅 建议频率：每周3-4次，每次10-15分钟</div>';
+            
+            progBox.innerHTML = html;
+        }
+        
+        function calculateVariance(arr) {
+            const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+            const squareDiffs = arr.map(value => Math.pow(value - mean, 2));
+            const avgSquareDiff = squareDiffs.reduce((a, b) => a + b, 0) / squareDiffs.length;
+            return Math.sqrt(avgSquareDiff);
+        }
+        
+        // 事件监听器
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('btnMenu').addEventListener('click', backToMenu);
+        document.getElementById('btnReset').addEventListener('click', startGame);
+        document.getElementById('btnNext').addEventListener('click', nextShape);
+        
+        document.getElementById('btnStartEasy').addEventListener('click', () => selectDifficultyStart('jiandan'));
+        document.getElementById('btnStartMedium').addEventListener('click', () => selectDifficultyStart('zhongdeng'));
+        document.getElementById('btnStartHard').addEventListener('click', () => selectDifficultyStart('kunnan'));
+        
+        document.getElementById('gameEasy').addEventListener('click', () => setDifficulty('jiandan'));
+        document.getElementById('gameMedium').addEventListener('click', () => setDifficulty('zhongdeng'));
+        document.getElementById('gameHard').addEventListener('click', () => setDifficulty('kunnan'));
+        
+        document.getElementById('btnCircle').addEventListener('click', () => answer('圆形'));
+        document.getElementById('btnSquare').addEventListener('click', () => answer('方形'));
+        document.getElementById('btnBlack').addEventListener('click', () => answer('黑色'));
+        document.getElementById('btnWhite').addEventListener('click', () => answer('白色'));
+        
+        // 分析屏幕事件监听器
+        document.getElementById('btnNewTest').addEventListener('click', () => {
+            document.getElementById('analysisScreen').classList.add('hidden');
+            startGame();
+        });
+        document.getElementById('btnBackMenu').addEventListener('click', () => {
+            document.getElementById('analysisScreen').classList.add('hidden');
+            backToMenu();
+        });
+        
+        // 键盘处理（移动端可选）
+        document.addEventListener('keydown', function(e) {
+            if (!gameStarted) return;
+            if (document.getElementById('feedback').textContent !== '') return;
+            
+            switch(e.key.toLowerCase()) {
+                case '1':
+                case 'r':
+                    answer('圆形');
+                    break;
+                case '2':
+                case 'c':
+                    answer('方形');
+                    break;
+                case '3':
+                case 'n':
+                    answer('黑色');
+                    break;
+                case '4':
+                case 'b':
+                    answer('白色');
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    nextShape();
+                    break;
+            }
+        });
+        
+        // 防止双击缩放
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
